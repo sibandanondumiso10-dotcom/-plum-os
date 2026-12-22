@@ -53,6 +53,22 @@ jobs:
           sudo cp "$GITHUB_WORKSPACE/config/includes.chroot/etc/skel/README-PLUM.txt" config/includes.chroot/etc/skel/README-PLUM.txt
           echo "Debian Bookworm live-build configuration prepared."
 
+      - name: Fix Debian Contents index path in live-build
+        run: |
+          sudo python3 - <<'PY'
+          from pathlib import Path
+          p = Path("/usr/lib/live/build/lb_chroot_linux-image")
+          if not p.is_file():
+              raise SystemExit(f"live-build kernel script not found: {p}")
+          s = p.read_text()
+          s2 = s.replace("/dists/\u0024{LB_PARENT_DISTRIBUTION}/Contents-", "/dists/\u0024{LB_PARENT_DISTRIBUTION}/main/Contents-")
+          s2 = s2.replace("/dists/\u0024{LB_DISTRIBUTION}/Contents-", "/dists/\u0024{LB_DISTRIBUTION}/main/Contents-")
+          if s2 == s:
+              raise SystemExit("Expected Contents URL patterns were not found; refusing an unverified patch")
+          p.write_text(s2)
+          print("Patched live-build to fetch Contents indexes from the Debian main archive area.")
+          PY
+
       - name: Build bootable ISO
         run: |
           cd "$GITHUB_WORKSPACE/build"
