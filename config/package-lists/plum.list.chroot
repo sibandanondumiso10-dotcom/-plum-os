@@ -1,0 +1,51 @@
+# Lightweight desktop
+xorg
+xserver-xorg-video-all
+xserver-xorg-input-all
+icewm
+icewm-themes
+lightdm
+lightdm-gtk-greeter
+lxterminal
+pcmanfm
+lxappearance
+lxpanel
+
+# Music and video
+alsa-utils
+mpv
+ffmpeg
+gstreamer1.0-alsa
+gstreamer1.0-plugins-base
+gstreamer1.0-plugins-good
+
+# Storage and phone file transfer
+udisks2
+gvfs
+gvfs-backends
+mtp-tools
+libmtp-runtime
+jmtpfs
+usbutils
+dosfstools
+ntfs-3g
+exfatprogs
+zip
+unzip
+xarchiver
+
+# Bluetooth (compatible adapter required)
+bluez
+blueman
+obexd
+
+# Networking and basic tools
+network-manager
+network-manager-gnome
+wpasupplicant
+ca-certificates
+wget
+curl
+nano
+less
+sudo
