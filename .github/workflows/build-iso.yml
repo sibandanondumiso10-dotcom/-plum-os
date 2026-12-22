@@ -1,0 +1,51 @@
+name: Build PLUM OS (32-bit)
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "config/**"
+      - ".github/workflows/build-iso.yml"
+      - "README.md"
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 180
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install live-build tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso             isolinux syslinux-common qemu-user-static binfmt-support debian-archive-keyring
+      - name: Configure live image
+        run: |
+          mkdir build
+          cd build
+          lb config \
+            --distribution bookworm \
+            --architectures i386 \
+            --binary-images iso-hybrid \
+            --debian-installer false \
+            --archive-areas "main contrib non-free non-free-firmware" \
+            --apt-recommends false \
+            --bootappend-live "boot=live components quiet noeject"
+          mkdir -p config/package-lists
+          cp ../config/package-lists/plum.list.chroot config/package-lists/plum.list.chroot
+          mkdir -p config/includes.chroot/etc/skel
+          cp ../config/includes.chroot/etc/skel/README-PLUM.txt config/includes.chroot/etc/skel/README-PLUM.txt
+      - name: Build bootable ISO
+        run: |
+          cd build
+          sudo lb build
+      - name: Upload ISO artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: plum-os-i386-live-iso
+          path: build/live-image-i386.hybrid.iso
+          if-no-files-found: error
+          retention-days: 14
