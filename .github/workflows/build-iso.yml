@@ -15,31 +15,28 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-22.04
-    container:
-      image: node:22-bookworm
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
       - name: Install Debian live-build tools
         run: |
-          apt-get update
-          apt-get install -y --no-install-recommends live-build debootstrap squashfs-tools xorriso isolinux syslinux-common qemu-user-static binfmt-support debian-archive-keyring ca-certificates
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends live-build debootstrap squashfs-tools xorriso isolinux syslinux-common qemu-user-static binfmt-support debian-archive-keyring ca-certificates
 
-      - name: Verify Debian build environment and PLUM OS source files
+      - name: Verify build tools and PLUM OS source files
         run: |
-          . /etc/os-release
-          test "$ID" = "debian"
-          test "$VERSION_CODENAME" = "bookworm"
+          command -v lb
+          command -v debootstrap
           test -s "$GITHUB_WORKSPACE/config/package-lists/plum.list.chroot"
           test -s "$GITHUB_WORKSPACE/config/includes.chroot/etc/skel/README-PLUM.txt"
-          echo "Debian Bookworm build environment and PLUM OS source files are ready."
+          echo "Build tools and PLUM OS source files are ready."
 
-      - name: Configure live image
+      - name: Configure Debian Bookworm live image
         run: |
           mkdir -p "$GITHUB_WORKSPACE/build"
           cd "$GITHUB_WORKSPACE/build"
-          lb config \
+          sudo lb config \
             --mode debian \
             --distribution bookworm \
             --architectures i386 \
@@ -51,12 +48,18 @@ jobs:
           mkdir -p config/package-lists config/includes.chroot/etc/skel
           cp "$GITHUB_WORKSPACE/config/package-lists/plum.list.chroot" config/package-lists/plum.list.chroot
           cp "$GITHUB_WORKSPACE/config/includes.chroot/etc/skel/README-PLUM.txt" config/includes.chroot/etc/skel/README-PLUM.txt
-          echo "Live-build configuration prepared."
+          echo "Debian Bookworm live-build configuration prepared."
 
       - name: Build bootable ISO
         run: |
           cd "$GITHUB_WORKSPACE/build"
-          lb build
+          sudo lb build
+
+      - name: Verify ISO output
+        run: |
+          test -s "$GITHUB_WORKSPACE/build/live-image-i386.hybrid.iso"
+          file "$GITHUB_WORKSPACE/build/live-image-i386.hybrid.iso"
+          ls -lh "$GITHUB_WORKSPACE/build/live-image-i386.hybrid.iso"
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
