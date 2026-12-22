@@ -23,6 +23,10 @@ jobs:
         run: |
           sudo apt-get update
           sudo apt-get install -y --no-install-recommends live-build debootstrap squashfs-tools xorriso isolinux syslinux-common qemu-user-static binfmt-support debian-archive-keyring ca-certificates
+          # Ubuntu 22.04 ships an old Debian keyring; refresh it from Debian's official package archive.
+          wget -q https://deb.debian.org/debian/pool/main/d/debian-archive-keyring/debian-archive-keyring_2025.1_all.deb -O /tmp/debian-archive-keyring.deb
+          sudo dpkg -i /tmp/debian-archive-keyring.deb
+          sudo update-ca-certificates
 
       - name: Verify build tools and PLUM OS source files
         run: |
