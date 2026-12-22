@@ -17,7 +17,7 @@ A lightweight 32-bit Linux live system designed for the Dell Inspiron 1100 (256 
 4. When the workflow succeeds, open its run and download the `plum-os-i386-live-iso` artifact.
 5. Extract the ZIP to obtain the ISO.
 
-The first image is a live USB system, not a hard-drive installer. Test it before making any changes to the laptop's internal disk.
+The build runs directly on the Ubuntu host runner so Debian live-build can perform the filesystem mount operations it needs. The first image is a live USB system, not a hard-drive installer. Test it before making any changes to the laptop's internal disk.
 
 ## Hardware notes
 - 256 MB RAM is very limited. The system uses a small desktop and omits recommended packages. Performance may improve with swap, but swap is slower than RAM.
