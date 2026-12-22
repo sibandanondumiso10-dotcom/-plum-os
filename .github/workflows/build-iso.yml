@@ -15,26 +15,32 @@ permissions:
 jobs:
   build:
     runs-on: ubuntu-22.04
+    container:
+      image: node:22-bookworm
     timeout-minutes: 180
     steps:
       - uses: actions/checkout@v4
 
-      - name: Install live-build tools
+      - name: Install Debian live-build tools
         run: |
-          sudo apt-get update
-          sudo apt-get install -y live-build debootstrap squashfs-tools xorriso isolinux syslinux-common qemu-user-static binfmt-support debian-archive-keyring
+          apt-get update
+          apt-get install -y --no-install-recommends live-build debootstrap squashfs-tools xorriso isolinux syslinux-common qemu-user-static binfmt-support debian-archive-keyring ca-certificates
 
-      - name: Check PLUM OS source files
+      - name: Verify Debian build environment and PLUM OS source files
         run: |
+          . /etc/os-release
+          test "$ID" = "debian"
+          test "$VERSION_CODENAME" = "bookworm"
           test -s "$GITHUB_WORKSPACE/config/package-lists/plum.list.chroot"
           test -s "$GITHUB_WORKSPACE/config/includes.chroot/etc/skel/README-PLUM.txt"
-          echo "PLUM OS source files are present."
+          echo "Debian Bookworm build environment and PLUM OS source files are ready."
 
       - name: Configure live image
         run: |
           mkdir -p "$GITHUB_WORKSPACE/build"
           cd "$GITHUB_WORKSPACE/build"
           lb config \
+            --mode debian \
             --distribution bookworm \
             --architectures i386 \
             --binary-images iso-hybrid \
@@ -50,7 +56,7 @@ jobs:
       - name: Build bootable ISO
         run: |
           cd "$GITHUB_WORKSPACE/build"
-          sudo lb build
+          lb build
 
       - name: Upload ISO artifact
         uses: actions/upload-artifact@v4
