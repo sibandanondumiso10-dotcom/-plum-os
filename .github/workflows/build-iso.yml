@@ -45,15 +45,16 @@ jobs:
             --archive-areas "main contrib non-free non-free-firmware" \
             --apt-recommends false \
             --bootappend-live "boot=live components quiet noeject"
-          mkdir -p config/package-lists config/includes.chroot/etc/skel
-          cp "$GITHUB_WORKSPACE/config/package-lists/plum.list.chroot" config/package-lists/plum.list.chroot
-          cp "$GITHUB_WORKSPACE/config/includes.chroot/etc/skel/README-PLUM.txt" config/includes.chroot/etc/skel/README-PLUM.txt
+          sudo mkdir -p config/package-lists config/includes.chroot/etc/skel
+          sudo cp "$GITHUB_WORKSPACE/config/package-lists/plum.list.chroot" config/package-lists/plum.list.chroot
+          sudo cp "$GITHUB_WORKSPACE/config/includes.chroot/etc/skel/README-PLUM.txt" config/includes.chroot/etc/skel/README-PLUM.txt
           echo "Debian Bookworm live-build configuration prepared."
 
       - name: Build bootable ISO
         run: |
           cd "$GITHUB_WORKSPACE/build"
           sudo lb build
+          sudo chown -R "$(id -u):$(id -g)" "$GITHUB_WORKSPACE/build"
 
       - name: Verify ISO output
         run: |
